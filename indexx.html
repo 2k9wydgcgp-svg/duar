@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050507" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>raja demun</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,500;12..96,700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #050507;
+      --paper: #f3efe8;
+      --ink: #f4f1ea;
+      --ink-dim: rgba(244, 241, 234, 0.56);
+      --ink-faint: rgba(244, 241, 234, 0.28);
+      --line: rgba(244, 241, 234, 0.14);
+      --display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: "Instrument Serif", Georgia, serif;
+      --mono: "Space Mono", ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #020203;
+      color: var(--ink);
+      font-family: var(--display);
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 450px;
+      background: var(--bg);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    @media (min-width: 520px) {
+      .stage {
+        height: min(92dvh, 860px);
+        width: calc(min(92dvh, 860px) * 0.5625);
+        border-radius: 36px;
+        box-shadow: 0 40px 120px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    /* Living fluid dark-chromatic canvas */
+    #bgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle tactile film grain */
+    .grain {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0.05;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Story ticks: HIDDEN on cover & finale, only visible during Slides 2-4 */
+    .ticks {
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
+      left: 14px;
+      right: 14px;
+      z-index: 35;
+      display: grid;
+      grid-template-columns: 0.5fr 2fr 0.6fr;
+      gap: 5px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .ticks.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tick {
+      height: 2px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+
+    .tick-fill {
+      width: 0%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 99px;
+      will-change: width;
+    }
+
+    /* Base slide container */
+    .slide {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* ============================================================
+       SLIDE 1 — EDITORIAL POSTER COVER (Clean, No Ticks, No Pills)
+    ============================================================ */
+    .slide-cover {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 0px) + 28px) 24px calc(env(safe-area-inset-bottom, 0px) + 34px);
+    }
+
+    .cover-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      color: var(--ink-dim);
+    }
+
+    .cover-bar-right {
+      color: var(--ink-faint);
+    }
+
+    .cover-hero {
+      position: relative;
+      margin: auto 0;
+      padding: 24px 0;
+    }
+
+    .crosshair {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-faint);
+      line-height: 1;
+    }
+    .ch-tl { top: -18px; left: 0; }
+    .ch-tr { top: -18px; right: 0; }
+    .ch-bl { bottom: -18px; left: 0; }
+    .ch-br { bottom: -18px; right: 0; }
+
+    .cover-eyebrow {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: rgba(255, 179, 209, 0.72);
+      margin-bottom: 12px;
+    }
+
+    .cover-title {
+      display: flex;
+      flex-direction: column;
+      line-height: 0.84;
+    }
+
+    .cover-title .word-a {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(70px, 21vw, 94px);
+      letter-spacing: -0.055em;
+      color: var(--ink);
+    }
+
+    .cover-title .word-b {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(86px, 25vw, 114px);
+      letter-spacing: -0.02em;
+      align-self: flex-end;
+      margin-top: -8px;
+      padding-right: 4px;
+      background: linear-gradient(110deg, #ffffff 8%, #ffb6d9 48%, #a6d8ff 92%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .cover-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-pencet {
+      position: relative;
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: 999px;
+      background: var(--paper);
+      color: #08080b;
+      font-family: var(--display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 12px 40px rgba(255, 165, 208, 0.16);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+
+    .btn-pencet:active {
+      transform: scale(0.96);
+      background: #ffffff;
+    }
+
+    .cover-micro {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: var(--ink-faint);
+    }
+
+    /* ============================================================
+       SLIDE 2 — KINETIC BEAT CUTS (anjay / hey / tayo)
+    ============================================================ */
+    .slide-opening {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .beat-word {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .beat-inner {
+      overflow: hidden;
+      padding: 8px 12px;
+    }
+
+    .beat-inner span {
+      display: inline-block;
+      transform: translateY(115%);
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+    }
+
+    .beat-word.on {
+      opacity: 1;
+    }
+
+    .beat-word.on .beat-inner span {
+      transform: translateY(0%);
+    }
+
+    .beat-word.out {
+      opacity: 0;
+      transform: scale(1.08);
+      transition: opacity 0.35s ease, transform 0.4s ease;
+    }
+
+    .bw-0 span {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(64px, 19vw, 86px);
+      letter-spacing: -0.05em;
+      color: var(--ink);
+    }
+
+    .bw-1 span {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(88px, 26vw, 118px);
+      letter-spacing: -0.02em;
+      color: #ffd0e4;
+    }
+
+    .bw-2 span {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(78px, 23vw, 104px);
+      letter-spacing: -0.055em;
+      background: linear-gradient(120deg, #ffffff 10%, #ff9ec7 48%, #8be0ff 90%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* ============================================================
+       SLIDE 3 — 6-CUT EDITORIAL MEDIA REEL (9:16 Native)
+    ============================================================ */
+    .slide-reel {
+      background: #050507;
+    }
+
+    .reel-cut {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      clip-path: inset(6% 0% 6% 0% round 24px);
+      transform: scale(1.05);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  clip-path 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+
+    .reel-cut.now {
+      opacity: 1;
+      clip-path: inset(0% 0% 0% 0% round 0px);
+      transform: scale(1);
+      z-index: 2;
+    }
+
+    .reel-cut.past {
+      opacity: 0;
+      clip-path: inset(0% 0% 0% 0% round 0px);
+      transform: scale(0.97);
+      z-index: 1;
+    }
+
+    /* Full-bleed cinema cut */
+    .cut-full .media-box {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .cut-full .media-box img,
+    .cut-full .media-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      animation: kenSlow 7s ease-out forwards;
+    }
+
+    .cut-full .scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg,
+        rgba(5, 5, 7, 0.36) 0%,
+        rgba(5, 5, 7, 0) 26%,
+        rgba(5, 5, 7, 0.08) 58%,
+        rgba(5, 5, 7, 0.88) 100%);
+      pointer-events: none;
+    }
+
+    /* Magazine inset spread */
+    .cut-spread .media-blur {
+      position: absolute;
+      inset: -12%;
+      overflow: hidden;
+    }
+
+    .cut-spread .media-blur img,
+    .cut-spread .media-blur video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(42px) saturate(1.5) brightness(0.36);
+      transform: scale(1.1);
+    }
+
+    .cut-spread .media-box {
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 0px) + 46px);
+      left: 20px;
+      right: 20px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 148px);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72);
+    }
+
+    .cut-spread .media-box img,
+    .cut-spread .media-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+    }
+
+    /* Cinema widescreen-ish center matte */
+    .cut-cinema .media-blur {
+      position: absolute;
+      inset: -12%;
+      overflow: hidden;
+    }
+
+    .cut-cinema .media-blur img,
+    .cut-cinema .media-blur video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(48px) saturate(1.4) brightness(0.3);
+    }
+
+    .cut-cinema .media-box {
+      position: absolute;
+      top: 50%;
+      left: 22px;
+      right: 22px;
+      height: 58%;
+      transform: translateY(-56%);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.76);
+    }
+
+    .cut-cinema .media-box img,
+    .cut-cinema .media-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 24%;
+    }
+
+    @keyframes kenSlow {
+      from { transform: scale(1.06); }
+      to { transform: scale(1); }
+    }
+
+    /* Captions — tailored editorial styles */
+    .cut-caption {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 34px);
+      z-index: 6;
+    }
+
+    .cut-num {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      color: rgba(244, 241, 234, 0.55);
+      margin-bottom: 6px;
+    }
+
+    .t-serif-big {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(54px, 15vw, 72px);
+      line-height: 0.9;
+      color: #ffffff;
+      text-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .t-editorial-bold {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(46px, 13vw, 60px);
+      letter-spacing: -0.045em;
+      line-height: 0.94;
+      color: #ffffff;
+      text-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .t-subtitle {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(20px, 5.6vw, 24px);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .t-deadpan {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(38px, 11vw, 48px);
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    /* Frame 5: Apple Music live lyric feel */
+    .t-lyric-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .t-lyric-1 {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(40px, 11.5vw, 52px);
+      line-height: 0.98;
+      color: #ffffff;
+      text-shadow: 0 0 32px rgba(255, 170, 212, 0.45), 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .t-lyric-2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(18px, 5vw, 22px);
+      letter-spacing: -0.02em;
+      color: #ffd3e6;
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(10px);
+      transition: opacity 0.85s ease, filter 0.85s ease, transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .t-lyric-2.lit {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+
+    /* Frame 6: Dead-serious clean editorial monograph formula (NO generic glass box) */
+    .math-sheet {
+      border-top: 1px solid rgba(255, 255, 255, 0.42);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 14px 0 12px;
+      background: linear-gradient(180deg, rgba(5, 5, 7, 0.52), rgba(5, 5, 7, 0.74));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding-left: 14px;
+      padding-right: 14px;
+      font-family: var(--mono);
+      font-size: 11.8px;
+      line-height: 1.65;
+      color: rgba(244, 241, 234, 0.94);
+    }
+
+    .math-sheet .m-eq {
+      font-size: 13px;
+      font-weight: 700;
+      color: #b8f2e6;
+      margin-bottom: 2px;
+    }
+
+    .math-sheet .m-res {
+      color: #ffd6a5;
+      font-weight: 700;
+    }
+
+    /* ============================================================
+       SLIDE 4 — EDITORIAL TYPOGRAPHIC WRAPPED (NO SaaS Cards!)
+    ============================================================ */
+    .slide-stats {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 56px) 26px calc(env(safe-area-inset-bottom, 0px) + 48px);
+    }
+
+    .stat-block {
+      padding: 20px 0;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stat-block.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stat-rule {
+      width: 100%;
+      height: 1px;
+      background: var(--line);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stat-rule.draw {
+      transform: scaleX(1);
+    }
+
+    .stat-k {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--ink-dim);
+      margin-bottom: 8px;
+    }
+
+    .stat-v {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(32px, 9.5vw, 42px);
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+      color: var(--ink);
+    }
+
+    .stat-v.vivid {
+      background: linear-gradient(110deg, #ff99c8 0%, #fcf6bd 52%, #a9def9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .stat-punch {
+      margin-top: 26px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(36px, 10.5vw, 46px);
+      line-height: 1;
+      color: rgba(244, 241, 234, 0.86);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stat-punch.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       SLIDE 5 — SINCERE EDITORIAL NOTE -> KUCING JOGET TWIST
+    ============================================================ */
+    .slide-letter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 26px;
+    }
+
+    /* Minimal luxury stationery note card (looks 100% genuine!) */
+    .note-trap {
+      width: 100%;
+      max-width: 318px;
+      aspect-ratio: 4 / 5;
+      padding: 28px 24px;
+      border-radius: 4px;
+      background: linear-gradient(165deg, #161518 0%, #0e0d10 100%);
+      border: 1px solid rgba(244, 241, 234, 0.14);
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.82), inset 0 0 0 6px rgba(255, 255, 255, 0.015);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .note-trap:active {
+      transform: scale(0.97);
+    }
+
+    .note-trap.gone {
+      opacity: 0;
+      transform: scale(0.84) rotate(-3deg);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .note-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      color: var(--ink-faint);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .note-mid {
+      text-align: center;
+      padding: 20px 6px;
+    }
+
+    .note-mid-to {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--ink-dim);
+      margin-bottom: 10px;
+    }
+
+    .note-mid-title {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 40px;
+      line-height: 0.98;
+      color: var(--ink);
+    }
+
+    .note-bottom {
+      display: flex;
+      justify-content: center;
+    }
+
+    .note-open-pill {
+      padding: 11px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 241, 234, 0.32);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      color: var(--ink);
+      animation: breathe 2.4s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { opacity: 0.55; border-color: rgba(244, 241, 234, 0.22); }
+      50% { opacity: 1; border-color: rgba(244, 241, 234, 0.55); }
+    }
+
+    /* Kucing Joget Pop-out */
+    .cat-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 40px) 24px calc(env(safe-area-inset-bottom, 0px) + 34px);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.36) rotate(-5deg);
+      transition: opacity 0.45s ease, transform 0.78s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cat-stage.pop {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) rotate(0deg);
+    }
+
+    .cat-card {
+      width: min(78vw, 300px);
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #111116;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 30px 90px rgba(255, 110, 190, 0.32), 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .cat-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cat-words {
+      margin-top: 24px;
+      text-align: center;
+    }
+
+    .cat-hehe {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 46px;
+      line-height: 0.96;
+      color: #ffffff;
+    }
+
+    .cat-sub {
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      color: var(--ink-dim);
+    }
+
+    .btn-ulang {
+      position: absolute;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 26px);
+      border: none;
+      background: transparent;
+      color: rgba(244, 241, 234, 0.42);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      padding: 10px 16px;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+    }
+
+    .btn-ulang.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Confetti burst canvas */
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* Sync calibration bar (ONLY visible if URL ends with #sync) */
+    .sync-bar {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(8, 8, 12, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #9effa8;
+      white-space: nowrap;
+    }
+
+    .sync-bar button {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <canvas id="bgCanvas"></canvas>
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- Story progress ticks (hidden on Cover & Finale) -->
+    <div class="ticks" id="ticks">
+      <div class="tick"><div class="tick-fill" id="tf0"></div></div>
+      <div class="tick"><div class="tick-fill" id="tf1"></div></div>
+      <div class="tick"><div class="tick-fill" id="tf2"></div></div>
+    </div>
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide slide-cover active" id="s0">
+      <div class="cover-bar">
+        <span>semo (ga) lolos unmul.</span>
+        <span class="cover-bar-right">26—27</span>
+      </div>
+
+      <div class="cover-hero">
+        <span class="crosshair ch-tl">+</span>
+        <span class="crosshair ch-tr">+</span>
+        <div class="cover-eyebrow">edisi 2027</div>
+        <h1 class="cover-title">
+          <span class="word-a">raja</span>
+          <span class="word-b">demun</span>
+        </h1>
+        <span class="crosshair ch-bl">+</span>
+        <span class="crosshair ch-br">+</span>
+      </div>
+
+      <div class="cover-footer">
+        <button class="btn-pencet" id="btnStart" type="button">pencet</button>
+        <div class="cover-micro">volume on</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: KINETIC OPENING (Hangman Intro) -->
+    <section class="slide slide-opening" id="s1">
+      <div class="beat-word bw-0" id="bw0"><div class="beat-inner"><span>anjay</span></div></div>
+      <div class="beat-word bw-1" id="bw1"><div class="beat-inner"><span>hey</span></div></div>
+      <div class="beat-word bw-2" id="bw2"><div class="beat-inner"><span>tayo</span></div></div>
+    </section>
+
+    <!-- SLIDE 3: 6-MEDIA REEL (Best Part) -->
+    <section class="slide slide-reel" id="s2"></section>
+
+    <!-- SLIDE 4: WRAPPED STATS -->
+    <section class="slide slide-stats" id="s3">
+      <div class="stat-rule" id="sr0"></div>
+      <div class="stat-block" id="sb0">
+        <div class="stat-k">01 / status</div>
+        <div class="stat-v">status</div>
+      </div>
+      <div class="stat-rule" id="sr1"></div>
+      <div class="stat-block" id="sb1">
+        <div class="stat-k">02 / top kebiasaan 2026</div>
+        <div class="stat-v vivid">gonta ganti cowo</div>
+      </div>
+      <div class="stat-rule" id="sr2"></div>
+      <div class="stat-punch" id="sb2">gatau speechless</div>
+    </section>
+
+    <!-- SLIDE 5: FAKE SINCERE NOTE -> KUCING JOGET (Robbers) -->
+    <section class="slide slide-letter" id="s4">
+      <div class="note-trap" id="noteTrap" role="button" tabindex="0" aria-label="buka surat">
+        <div class="note-top">
+          <span>catatan akhir 2026</span>
+          <span>2027</span>
+        </div>
+        <div class="note-mid">
+          <div class="note-mid-to">untuk</div>
+          <div class="note-mid-title">raja demun.</div>
+        </div>
+        <div class="note-bottom">
+          <span class="note-open-pill">buka</span>
+        </div>
+      </div>
+
+      <div class="cat-stage" id="catStage">
+        <div class="cat-card">
+          <img id="catImg" alt="kucing joget" />
+        </div>
+        <div class="cat-words">
+          <div class="cat-hehe">hehe.</div>
+          <div class="cat-sub">selamat 2027, raja demun.</div>
+        </div>
+        <button class="btn-ulang" id="btnReplay" type="button">ulang</button>
+      </div>
+    </section>
+
+    <div class="grain"></div>
+  </main>
+
+  <div class="sync-bar" id="syncBar">
+    <span id="syncTxt">ready</span>
+    <button id="syncNext" type="button">skip →</button>
+  </div>
+
+  <audio id="aHangman" preload="auto" playsinline></audio>
+  <audio id="aBestPart" preload="auto" playsinline></audio>
+  <audio id="aRobbers" preload="auto" playsinline></audio>
+
+  <script>
+    /* =========================================================================
+       CONFIG — Semua nama file & detik lagu bisa diatur di sini.
+       Support nama file asli dari Archive.zip MAUPUN nama pendek (kalau di-rename).
+       Tips kalibrasi: tambahkan #sync di ujung URL buat lihat detik lagunya live!
+    ========================================================================= */
+    const CONFIG = {
+      audio: {
+        hangman: [
+          "hangman.m4a",
+          " TYRANT \u2013 Hangman Version Lyrics Beyonce\u0301.m4a",
+          " TYRANT \u2013 Hangman Version Lyrics Beyonc\u00e9.m4a",
+          "TYRANT \u2013 Hangman Version Lyrics Beyonce\u0301.m4a",
+          "TYRANT \u2013 Hangman Version Lyrics Beyonc\u00e9.m4a"
+        ],
+        bestPart: [
+          "bestpart.m4a",
+          "Daniel Caesar \u2013 Best Part (feat. H.E.R.).m4a",
+          "Daniel Caesar - Best Part (feat. H.E.R.).m4a"
+        ],
+        robbers: [
+          "robbers.mp3",
+          "Robbers.mp3"
+        ]
+      },
+
+      catGif: ["kucing.gif", "gif (tenor).GIF", "gif (tenor).gif"],
+
+      // Slide 2 (Hangman Intro): muncul 1 per 1 sesuai beat
+      hangmanStart: 0.0,
+      beatCues: [0.35, 2.35, 4.45], // anjay, hey, tayo
+      openingTotal: 6.9,
+
+      // Slide 3 (Best Part): File di zip durasinya 2:56 (176.5s).
+      // Ubah bestPartStart tepat ke detik lirik "I just wanna see..." setelah tes pakai #sync!
+      bestPartStart: 78.0,
+
+      reel: [
+        {
+          cue: 0.0,
+          type: "image",
+          sources: ["m1.jpg", "a72a32f5-9ade-4064-8230-9d77ffb346c0.JPG", "a72a32f5-9ade-4064-8230-9d77ffb346c0.jpg"],
+          layout: "cut-full",
+          style: "serif-big",
+          text: "baddie",
+          num: "01",
+          palette: [[255, 78, 138], [92, 62, 255], [255, 146, 92]]
+        },
+        {
+          cue: 4.4,
+          type: "video",
+          sources: ["m2.mp4", "Dolphin_Radar_20261225135114.mp4"],
+          layout: "cut-spread",
+          style: "editorial-bold",
+          text: "eddie",
+          num: "02",
+          palette: [[62, 200, 255], [134, 82, 255], [255, 102, 178]]
+        },
+        {
+          cue: 8.6,
+          type: "video",
+          sources: ["m3.mp4", "AQNbPJ2ElL8DEmuns9KxuDJ61-qWKTolFRyGdFgsaJ0up2czVJvPKGYr-BmUYtcqbIMHF3CshYJO_f27sXdiYr27b7yM6Vqs.mp4"],
+          layout: "cut-cinema",
+          style: "subtitle",
+          text: "sebenernya pisang itu pisang",
+          num: "03",
+          palette: [[255, 205, 92], [255, 114, 78], [116, 68, 180]]
+        },
+        {
+          cue: 12.1,
+          type: "video",
+          sources: ["m4.mp4", "AQNhTJk3g6FMlObU7HNijdU5lNoPh-mQpPKs8Hd-SsE9HiexBTksk9SPOfCIi_Gblj6gwzvQCnWN3AVvbVoKsYX3NNpfI6Wu.mp4"],
+          layout: "cut-spread",
+          style: "deadpan",
+          text: "fakir miskin",
+          num: "04",
+          palette: [[84, 128, 255], [166, 84, 255], [255, 94, 172]]
+        },
+        {
+          cue: 15.6,
+          lyricSubDelay: 2.2,
+          type: "image",
+          sources: ["m5.jpg", "IMG_1313.jpg", "IMG_1313.jpeg", "IMG_1313.JPG", "IMG_1313.JPEG", "IMG_1313.png"],
+          layout: "cut-full",
+          style: "lyric",
+          text: "if life is a movie",
+          sub: "know you're the best part.",
+          num: "05",
+          palette: [[255, 118, 166], [255, 180, 128], [118, 134, 255]]
+        },
+        {
+          cue: 21.4,
+          type: "video",
+          sources: ["m6.mp4", "AQM8oSId-S8e_GNmnv4NV2sycD1aPXMZvQ_F3pne8CWpwPal13Yj2RAhmpX1rY84i-bYQp9c3f3eDMRcVFKfBdFwnmOgP1wG.mp4"],
+          layout: "cut-full",
+          style: "math",
+          num: "06",
+          palette: [[96, 224, 212], [112, 64, 232], [255, 132, 178]]
+        }
+      ],
+      reelTotal: 28.0,
+
+      // Slide 4 (Stats) & Slide 5 (Robbers Intro)
+      statsTotal: 6.4,
+      robbersStart: 0.0
+    };
+
+    /* =========================================================================
+       FLUID DARK-CHROMATIC CANVAS ENGINE (Replaces static AI blobs)
+    ========================================================================= */
+    const bgCanvas = document.getElementById("bgCanvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    const stage = document.getElementById("stage");
+
+    let curPal = [[255, 78, 146], [92, 66, 255], [255, 152, 102]];
+    let tgtPal = [[255, 78, 146], [92, 66, 255], [255, 152, 102]];
+    let curGlow = 0.44;
+    let tgtGlow = 0.44;
+
+    function setMood(pal, glow = 0.46) {
+      tgtPal = pal;
+      tgtGlow = glow;
+    }
+
+    function resizeCanvases() {
+      const r = stage.getBoundingClientRect();
+      bgCanvas.width = Math.max(1, Math.floor(r.width * 0.5));
+      bgCanvas.height = Math.max(1, Math.floor(r.height * 0.5));
+    }
+    window.addEventListener("resize", resizeCanvases);
+    resizeCanvases();
+
+    function drawFluidBg(ts) {
+      const t = ts * 0.00042;
+      const w = bgCanvas.width;
+      const h = bgCanvas.height;
+
+      // Smoothly interpolate color palette
+      for (let i = 0; i < 3; i++) {
+        for (let c = 0; c < 3; c++) {
+          curPal[i][c] += (tgtPal[i][c] - curPal[i][c]) * 0.035;
+        }
+      }
+      curGlow += (tgtGlow - curGlow) * 0.04;
+
+      bgCtx.globalCompositeOperation = "source-over";
+      bgCtx.fillStyle = "#050507";
+      bgCtx.fillRect(0, 0, w, h);
+
+      bgCtx.globalCompositeOperation = "screen";
+
+      const nodes = [
+        { x: w * (0.24 + Math.sin(t * 1.1) * 0.22), y: h * (0.18 + Math.cos(t * 0.8) * 0.14), r: Math.max(w, h) * 0.62, col: curPal[0] },
+        { x: w * (0.78 + Math.cos(t * 0.9) * 0.2),  y: h * (0.78 + Math.sin(t * 1.2) * 0.14), r: Math.max(w, h) * 0.65, col: curPal[1] },
+        { x: w * (0.52 + Math.sin(t * 1.4 + 2) * 0.24), y: h * (0.48 + Math.cos(t * 1.0 + 1) * 0.18), r: Math.max(w, h) * 0.5, col: curPal[2] }
+      ];
+
+      nodes.forEach((n, idx) => {
+        const a = curGlow * (idx === 2 ? 0.55 : 0.85);
+        const grad = bgCtx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
+        const [r, g, b] = n.col.map((v) => Math.round(v));
+        grad.addColorStop(0, `rgba(${r},${g},${b},${a.toFixed(3)})`);
+        grad.addColorStop(0.55, `rgba(${r},${g},${b},${(a * 0.28).toFixed(3)})`);
+        grad.addColorStop(1, "rgba(5,5,7,0)");
+        bgCtx.fillStyle = grad;
+        bgCtx.fillRect(0, 0, w, h);
+      });
+
+      requestAnimationFrame(drawFluidBg);
+    }
+    requestAnimationFrame(drawFluidBg);
+
+    /* =========================================================================
+       DOM & ASSET LOADING
+    ========================================================================= */
+    const $ = (id) => document.getElementById(id);
+    const isSync = location.hash.toLowerCase().includes("sync");
+    const syncBar = $("syncBar");
+    const syncTxt = $("syncTxt");
+    if (isSync) syncBar.style.display = "flex";
+
+    const slides = [$("s0"), $("s1"), $("s2"), $("s3"), $("s4")];
+    const ticksWrap = $("ticks");
+    const tickFills = [$("tf0"), $("tf1"), $("tf2")];
+
+    const aHangman = $("aHangman");
+    const aBestPart = $("aBestPart");
+    const aRobbers = $("aRobbers");
+
+    function loadSource(el, list) {
+      let i = 0;
+      const next = () => {
+        if (i >= list.length) return;
+        el.src = encodeURI(list[i++]);
+      };
+      el.addEventListener("error", next);
+      next();
+    }
+
+    loadSource(aHangman, CONFIG.audio.hangman);
+    loadSource(aBestPart, CONFIG.audio.bestPart);
+    loadSource(aRobbers, CONFIG.audio.robbers);
+    loadSource($("catImg"), CONFIG.catGif);
+
+    // Optional Web Audio mixer for smooth fades on HTTPS (safe fallback on file://)
+    let audioCtx = null;
+    const gains = new Map();
+
+    function setupAudioMixer() {
+      if (audioCtx || location.protocol === "file:") return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        audioCtx = new AC();
+        [aHangman, aBestPart, aRobbers].forEach((el) => {
+          const src = audioCtx.createMediaElementSource(el);
+          const g = audioCtx.createGain();
+          g.gain.value = 1;
+          src.connect(g).connect(audioCtx.destination);
+          gains.set(el, g);
+        });
+      } catch (_) {
+        audioCtx = null;
+      }
+    }
+
+    function fadeAudio(el, target, sec = 0) {
+      const g = gains.get(el);
+      if (audioCtx && g) {
+        const now = audioCtx.currentTime;
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(g.gain.value, now);
+        if (sec > 0) g.gain.linearRampToValueAtTime(target, now + sec);
+        else g.gain.setValueAtTime(target, now);
+      } else {
+        try { el.volume = Math.max(0, Math.min(1, target)); } catch (_) {}
+      }
+    }
+
+    /* =========================================================================
+       BUILD 6-CUT REEL
+    ========================================================================= */
+    const reelHost = $("s2");
+    const cutEls = [];
+    const reelVids = [];
+    let lyricSub = null;
+
+    CONFIG.reel.forEach((item) => {
+      const cut = document.createElement("div");
+      cut.className = `reel-cut ${item.layout}`;
+
+      if (item.layout !== "cut-full") {
+        const blur = document.createElement("div");
+        blur.className = "media-blur";
+        const mBlur = item.type === "video" ? makeMutedVideo(item.sources) : makeImg(item.sources);
+        blur.appendChild(mBlur);
+        cut.appendChild(blur);
+      }
+
+      const box = document.createElement("div");
+      box.className = "media-box";
+      const mainMedia = item.type === "video" ? makeMutedVideo(item.sources) : makeImg(item.sources);
+      box.appendChild(mainMedia);
+      cut.appendChild(box);
+
+      if (item.layout === "cut-full") {
+        const scrim = document.createElement("div");
+        scrim.className = "scrim";
+        cut.appendChild(scrim);
+      }
+
+      const cap = document.createElement("div");
+      cap.className = "cut-caption";
+
+      if (item.style !== "subtitle" && item.style !== "math") {
+        const n = document.createElement("div");
+        n.className = "cut-num";
+        n.textContent = `${item.num} / 06`;
+        cap.appendChild(n);
+      }
+
+      if (item.style === "serif-big") {
+        cap.insertAdjacentHTML("beforeend", `<div class="t-serif-big">${item.text}</div>`);
+      } else if (item.style === "editorial-bold") {
+        cap.insertAdjacentHTML("beforeend", `<div class="t-editorial-bold">${item.text}</div>`);
+      } else if (item.style === "subtitle") {
+        cap.insertAdjacentHTML("beforeend", `<div class="t-subtitle">${item.text}</div>`);
+      } else if (item.style === "deadpan") {
+        cap.insertAdjacentHTML("beforeend", `<div class="t-deadpan">${item.text}</div>`);
+      } else if (item.style === "lyric") {
+        cap.insertAdjacentHTML("beforeend", `
+          <div class="t-lyric-wrap">
+            <div class="t-lyric-1">${item.text}</div>
+            <div class="t-lyric-2" id="lyricSub">${item.sub}</div>
+          </div>
+        `);
+      } else if (item.style === "math") {
+        cap.insertAdjacentHTML("beforeend", `
+          <div class="math-sheet">
+            <div class="m-eq">Luas = (a / 6) &times; jarak&sup3;</div>
+            <div>Luas kurva y = 6x &minus; x&sup2;</div>
+            <div>&bull; a = 1, titik potong 0 dan 6 (jarak = 6)</div>
+            <div class="m-res">&bull; Luas = (1 / 6) &times; 6&sup3; = 36</div>
+          </div>
+        `);
+      }
+
+      cut.appendChild(cap);
+      reelHost.appendChild(cut);
+      cutEls.push(cut);
+    });
+
+    lyricSub = $("lyricSub");
+
+    function makeMutedVideo(sources) {
+      const v = document.createElement("video");
+      v.muted = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.preload = "auto";
+      v.setAttribute("muted", "");
+      v.setAttribute("playsinline", "");
+      v.setAttribute("webkit-playsinline", "");
+      loadSource(v, sources);
+      reelVids.push(v);
+      return v;
+    }
+
+    function makeImg(sources) {
+      const img = document.createElement("img");
+      img.alt = "";
+      loadSource(img, sources);
+      return img;
+    }
+
+    /* =========================================================================
+       CHOREOGRAPHY ENGINE
+    ========================================================================= */
+    let phase = "cover";
+    let phaseStart = 0;
+    let raf = null;
+    let activeBeat = -1;
+    let activeCut = -1;
+    let fadingBest = false;
+
+    function showSlide(idx) {
+      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+      // Story ticks ONLY visible during slides 2, 3, 4 (indices 1, 2, 3)
+      ticksWrap.classList.toggle("show", idx >= 1 && idx <= 3);
+    }
+
+    function setTick(segIdx, ratio) {
+      tickFills.forEach((el, i) => {
+        if (i < segIdx) el.style.width = "100%";
+        else if (i === segIdx) el.style.width = `${Math.max(0, Math.min(100, ratio * 100))}%`;
+        else el.style.width = "0%";
+      });
+    }
+
+    function primeAudio(el, startSec) {
+      el.muted = true;
+      try { el.currentTime = startSec; } catch (_) {}
+      const p = el.play();
+      if (p && p.then) {
+        p.then(() => {
+          el.pause();
+          try { el.currentTime = startSec; } catch (_) {}
+          el.muted = false;
+        }).catch(() => { el.muted = false; });
+      } else {
+        el.pause();
+        el.muted = false;
+      }
+    }
+
+    function startTrack(el, startSec, fadeSec = 0) {
+      el.muted = false;
+      try {
+        if (Math.abs(el.currentTime - startSec) > 0.25) el.currentTime = startSec;
+      } catch (_) {}
+      fadeAudio(el, fadeSec > 0 ? 0.001 : 1, 0);
+      const p = el.play();
+      if (p && p.then) {
+        p.then(() => {
+          if (fadeSec > 0) fadeAudio(el, 1, fadeSec);
+        }).catch(() => {});
+      }
+    }
+
+    function startShow() {
+      if (phase !== "cover") return;
+      setupAudioMixer();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+
+      primeAudio(aBestPart, CONFIG.bestPartStart);
+      primeAudio(aRobbers, CONFIG.robbersStart);
+      reelVids.forEach((v) => { v.muted = true; v.play().catch(() => {}); });
+
+      phase = "opening";
+      phaseStart = performance.now();
+      activeBeat = -1;
+      showSlide(1);
+      setMood([[230, 38, 86], [56, 26, 128], [255, 118, 66]], 0.42);
+      startTrack(aHangman, CONFIG.hangmanStart, 0.25);
+
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(loop);
+    }
+
+    function setBeatWord(idx) {
+      if (idx === activeBeat) return;
+      activeBeat = idx;
+      const palettes = [
+        [[245, 48, 92], [58, 22, 116], [255, 110, 74]],
+        [[182, 68, 255], [255, 86, 168], [52, 92, 240]],
+        [[255, 126, 186], [96, 214, 255], [255, 198, 112]]
+      ];
+      setMood(palettes[idx], 0.52);
+      [0, 1, 2].forEach((i) => {
+        const el = $(`bw${i}`);
+        el.classList.remove("on", "out");
+        if (i === idx) el.classList.add("on");
+        else if (i < idx) el.classList.add("out");
+      });
+    }
+
+    function goReel() {
+      phase = "reel";
+      phaseStart = performance.now();
+      activeCut = -1;
+      fadingBest = false;
+
+      fadeAudio(aHangman, 0.0001, 0.45);
+      setTimeout(() => { if (phase !== "opening") aHangman.pause(); }, 500);
+
+      showSlide(2);
+      startTrack(aBestPart, CONFIG.bestPartStart, 0.35);
+      setCut(0);
+    }
+
+    function setCut(idx) {
+      if (idx === activeCut || idx < 0 || idx >= cutEls.length) return;
+      const prev = activeCut;
+      activeCut = idx;
+
+      cutEls.forEach((el, i) => {
+        el.classList.remove("now", "past");
+        if (i === idx) el.classList.add("now");
+        else if (i === prev) el.classList.add("past");
+      });
+
+      const item = CONFIG.reel[idx];
+      setMood(item.palette, item.layout === "cut-full" ? 0.28 : 0.48);
+      cutEls[idx].querySelectorAll("video").forEach((v) => v.play().catch(() => {}));
+    }
+
+    function goStats() {
+      phase = "stats";
+      phaseStart = performance.now();
+      showSlide(3);
+      setMood([[255, 92, 164], [98, 76, 255], [255, 180, 112]], 0.46);
+
+      if (!fadingBest) {
+        fadingBest = true;
+        fadeAudio(aBestPart, 0.0001, 4.4);
+        setTimeout(() => { if (phase !== "reel") aBestPart.pause(); }, 4600);
+      }
+
+      ["sr0", "sr1", "sr2"].forEach((id) => $(id).classList.remove("draw"));
+      ["sb0", "sb1", "sb2"].forEach((id) => $(id).classList.remove("in"));
+
+      setTimeout(() => { if (phase === "stats") { $("sr0").classList.add("draw"); $("sb0").classList.add("in"); } }, 350);
+      setTimeout(() => { if (phase === "stats") { $("sr1").classList.add("draw"); $("sb1").classList.add("in"); } }, 1550);
+      setTimeout(() => { if (phase === "stats") { $("sr2").classList.add("draw"); $("sb2").classList.add("in"); } }, 3150);
+    }
+
+    function goLetter() {
+      phase = "letter";
+      aBestPart.pause();
+      showSlide(4);
+      setMood([[92, 66, 78], [28, 24, 42], [70, 56, 48]], 0.24);
+      $("noteTrap").classList.remove("gone");
+      $("catStage").classList.remove("pop");
+      $("btnReplay").classList.remove("show");
+      if (isSync) syncTxt.textContent = "slide 5: hening (tap surat)";
+    }
+
+    function openNote() {
+      if (phase !== "letter") return;
+      phase = "cat";
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+
+      $("noteTrap").classList.add("gone");
+      $("catStage").classList.add("pop");
+
+      // Dreamy The 1975 neon bloom
+      setMood([[255, 98, 200], [92, 212, 255], [190, 112, 255]], 0.62);
+      startTrack(aRobbers, CONFIG.robbersStart, 0.12);
+      burstFx();
+
+      if (isSync) syncTxt.textContent = "robbers playing";
+      setTimeout(() => { if (phase === "cat") $("btnReplay").classList.add("show"); }, 2800);
+    }
+
+    function resetShow() {
+      cancelAnimationFrame(raf);
+      [aHangman, aBestPart, aRobbers].forEach((a) => { try { a.pause(); } catch (_) {} });
+      phase = "cover";
+      activeBeat = -1;
+      activeCut = -1;
+
+      [0, 1, 2].forEach((i) => $(`bw${i}`).classList.remove("on", "out"));
+      ["sr0", "sr1", "sr2"].forEach((id) => $(id).classList.remove("draw"));
+      ["sb0", "sb1", "sb2"].forEach((id) => $(id).classList.remove("in"));
+      if (lyricSub) lyricSub.classList.remove("lit");
+      cutEls.forEach((c) => c.classList.remove("now", "past"));
+
+      setMood([[255, 78, 146], [92, 66, 255], [255, 152, 102]], 0.44);
+      showSlide(0);
+    }
+
+    function loop() {
+      const wall = (performance.now() - phaseStart) / 1000;
+
+      if (phase === "opening") {
+        const synced = !aHangman.paused && aHangman.readyState >= 2 && aHangman.currentTime > CONFIG.hangmanStart + 0.02;
+        const t = synced ? (aHangman.currentTime - CONFIG.hangmanStart) : wall;
+
+        if (isSync) syncTxt.textContent = `hangman ${aHangman.currentTime.toFixed(2)}s`;
+        setTick(0, t / CONFIG.openingTotal);
+
+        let b = -1;
+        CONFIG.beatCues.forEach((c, i) => { if (t >= c) b = i; });
+        if (b >= 0) setBeatWord(b);
+
+        if (t >= CONFIG.openingTotal) goReel();
+      } else if (phase === "reel") {
+        const synced = !aBestPart.paused && aBestPart.readyState >= 2 && aBestPart.currentTime >= CONFIG.bestPartStart - 0.15;
+        const t = synced ? (aBestPart.currentTime - CONFIG.bestPartStart) : wall;
+
+        if (isSync) syncTxt.textContent = `bestpart ${aBestPart.currentTime.toFixed(2)}s (+${t.toFixed(2)}s)`;
+        setTick(1, t / CONFIG.reelTotal);
+
+        let idx = 0;
+        for (let i = 0; i < CONFIG.reel.length; i++) {
+          if (t >= CONFIG.reel[i].cue) idx = i;
+        }
+        setCut(idx);
+
+        const lyricCut = CONFIG.reel[4];
+        if (lyricSub && t >= lyricCut.cue + lyricCut.lyricSubDelay) {
+          lyricSub.classList.add("lit");
+        }
+
+        if (t >= CONFIG.reelTotal) goStats();
+      } else if (phase === "stats") {
+        if (isSync) syncTxt.textContent = `stats ${wall.toFixed(2)}s`;
+        setTick(2, wall / CONFIG.statsTotal);
+        if (wall >= CONFIG.statsTotal) {
+          goLetter();
+          return;
+        }
+      } else {
+        return;
+      }
+
+      raf = requestAnimationFrame(loop);
+    }
+
+    /* =========================================================================
+       CONFETTI BURST ON KUCING POP-OUT
+    ========================================================================= */
+    const fxCanvas = $("fxCanvas");
+    const fxCtx = fxCanvas.getContext("2d");
+
+    function burstFx() {
+      const r = stage.getBoundingClientRect();
+      fxCanvas.width = r.width * devicePixelRatio;
+      fxCanvas.height = r.height * devicePixelRatio;
+      fxCtx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+
+      const cx = r.width / 2;
+      const cy = r.height * 0.44;
+      const cols = ["#ff7eb3", "#8be0ff", "#fff3b0", "#d49eff", "#ffffff", "#ffb4a2"];
+      const pts = Array.from({ length: 44 }, () => {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 2.6 + Math.random() * 6.4;
+        return {
+          x: cx, y: cy,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - 2.4,
+          s: 3 + Math.random() * 4.5,
+          c: cols[Math.floor(Math.random() * cols.length)],
+          al: 1,
+          rot: Math.random() * 6,
+          vr: (Math.random() - 0.5) * 0.22
+        };
+      });
+
+      function anim() {
+        fxCtx.clearRect(0, 0, r.width, r.height);
+        let any = false;
+        pts.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14;
+          p.vx *= 0.985;
+          p.rot += p.vr;
+          p.al -= 0.016;
+          if (p.al > 0) {
+            any = true;
+            fxCtx.save();
+            fxCtx.globalAlpha = Math.max(0, p.al);
+            fxCtx.translate(p.x, p.y);
+            fxCtx.rotate(p.rot);
+            fxCtx.fillStyle = p.c;
+            fxCtx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.55);
+            fxCtx.restore();
+          }
+        });
+        if (any) requestAnimationFrame(anim);
+        else fxCtx.clearRect(0, 0, r.width, r.height);
+      }
+      requestAnimationFrame(anim);
+    }
+
+    $("btnStart").addEventListener("click", startShow);
+    $("noteTrap").addEventListener("click", openNote);
+    $("btnReplay").addEventListener("click", resetShow);
+
+    if (isSync) {
+      $("syncNext").addEventListener("click", () => {
+        if (phase === "cover") startShow();
+        else if (phase === "opening") goReel();
+        else if (phase === "reel") goStats();
+        else if (phase === "stats") goLetter();
+        else if (phase === "letter") openNote();
+        else resetShow();
+      });
+    }
+  </script>
+</body>
+</html>
